@@ -327,27 +327,6 @@ class _MemoriesStripWidgetState extends State<MemoriesStripWidget> {
       ...cards.skip((hasMemoryLane ? 1 : 0) + memoryLaneIndex),
       if (memoryLaneCard != null && hasSeenMemoryLane) memoryLaneCard,
     ];
-    if (rewind != null) {
-      final unseenIds = {
-        for (final memory in memories)
-          if (!memory.memories.every((item) => item.isSeen())) memory.id,
-        if (memoryLaneCard != null && !hasSeenMemoryLane) memoryLaneCard.id,
-      };
-      strip.insert(
-        rewind.dismissed
-            ? strip.lastIndexWhere((card) => unseenIds.contains(card.id)) + 1
-            : 0,
-        MemoryCardWrapper(
-          id: "rewind",
-          widget: () => RewindMemoryTile(
-            entry: rewind,
-            size: Size(_cardWidth, cardHeight),
-            onTap: () => rewind.open(context),
-            onDismiss: rewind.dismissed ? null : rewind.dismiss,
-          ),
-        ),
-      );
-    }
     return strip;
   }
 

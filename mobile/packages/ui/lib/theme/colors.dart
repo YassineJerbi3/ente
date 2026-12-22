@@ -620,11 +620,11 @@ const EnteColorScheme darkScheme = EnteColorScheme(
   avatarDark,
 );
 
-const Color backgroundBaseLight = Color.fromRGBO(250, 250, 250, 1);
+const Color backgroundBaseLight = Color(0xFFF7F5FF);
 const Color backgroundElevatedLight = Color.fromRGBO(0, 0, 0, 0.04);
 const Color backgroundElevated2Light = Color.fromRGBO(250, 250, 250, 1);
 
-const Color backgroundBaseDark = Color.fromRGBO(0, 0, 0, 1);
+const Color backgroundBaseDark = Color(0xFF14112B);
 const Color backgroundElevatedDark = Color.fromRGBO(255, 255, 255, 0.04);
 const Color backgroundElevated2Dark = Color.fromRGBO(26, 26, 26, 1);
 

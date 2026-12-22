@@ -6,7 +6,6 @@ import "package:ente_components/ente_components.dart";
 import "package:ente_components/hugeicons.dart";
 import 'package:ente_pure_utils/ente_pure_utils.dart';
 import "package:ente_strings/ente_strings.dart";
-import 'package:flutter_svg/flutter_svg.dart';
 import "package:logging/logging.dart";
 import 'package:material_ui/material_ui.dart';
 import 'package:photo_manager/photo_manager.dart';
@@ -111,11 +110,7 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
         automaticallyImplyLeading: false,
         toolbarHeight: max(kMinInteractiveDimension, skipLabelHeight),
         centerTitle: true,
-        title: SvgPicture.asset(
-          "packages/ente_components/assets/ente_wordmark.svg",
-          width: _logoWidth,
-          colorFilter: ColorFilter.mode(colorScheme.content, BlendMode.srcIn),
-        ),
+        title: Image.asset("assets/savini_logo.png", height: 36),
         actions: [_buildSkipAction(context)],
       ),
       body: SafeArea(

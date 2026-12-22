@@ -213,7 +213,7 @@ class _StorageCardWidgetState extends State<StorageCardWidget> {
                     )
                   : const SizedBox.shrink(),
               StorageProgressWidget(
-                color: const Color(0xFF08C225),
+                color: const Color(0xFF5B3DF5),
                 fractionOfStorage: (userDetails.usage / totalStorageInBytes),
               ),
             ],
@@ -230,7 +230,7 @@ class _StorageCardWidgetState extends State<StorageCardWidget> {
                           height: 7,
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Color(0xFF08C225),
+                            color: Color(0xFF5B3DF5),
                           ),
                         ),
                         const SizedBox(width: 4),

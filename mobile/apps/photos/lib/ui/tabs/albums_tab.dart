@@ -604,7 +604,7 @@ class _AlbumsTabState extends State<AlbumsTab>
     return SliverMainAxisGroup(
       slivers: [
         ..._buildCollectionSearchSectionSlivers(
-          title: strings.ente,
+          title: "Savini",
           tag: "album_search_ente",
           collections: filteredEnteCollections,
         ),
@@ -1017,7 +1017,7 @@ class _AlbumsTabState extends State<AlbumsTab>
                                               if (!isLocalGalleryMode) ...[
                                                 _AlbumsFilterChip(
                                                   filter: _AlbumsFilter.ente,
-                                                  label: strings.ente,
+                                                  label: "Savini",
                                                   selected:
                                                       effectiveFilter ==
                                                       _AlbumsFilter.ente,

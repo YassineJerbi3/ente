@@ -58,7 +58,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return OnboardingPageScaffold(
-      title: context.strings.loginToEnte,
+      title: "Connexion à Savini",
       illustration: OnboardingIllustration.login,
       showDeveloperSettingsTapArea: true,
       body: _getBody(),

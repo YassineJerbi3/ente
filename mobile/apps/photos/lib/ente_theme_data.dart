@@ -271,7 +271,7 @@ extension CustomColorScheme on ColorScheme {
 
   Color get recoveryKeyBoxColor => brightness == Brightness.light
       ? const Color.fromRGBO(49, 155, 86, 0.2)
-      : const Color(0xFF1DB954);
+      : const Color(0xFF5B3DF5);
 
   Color get frostyBlurBackdropFilterColor => brightness == Brightness.light
       ? const Color.fromRGBO(238, 238, 238, 0.5)

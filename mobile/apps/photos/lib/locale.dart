@@ -42,7 +42,7 @@ Locale localResolutionCallBack(
   if (locale != null) {
     autoDetectedLocale = locale;
   }
-  return autoDetectedLocale ?? const Locale('en');
+  return const Locale('fr');
 }
 
 Locale? _supportedDeviceLocale(Iterable<Locale> deviceLocales) {
@@ -89,14 +89,10 @@ Future<Locale?> getLocale({bool noFallback = false}) async {
       return savedLocale;
     }
   }
-  if (autoDetectedLocale != null) {
-    return autoDetectedLocale!;
-  }
   if (noFallback) {
     return null;
   }
-  return _supportedDeviceLocale(PlatformDispatcher.instance.locales) ??
-      const Locale('en');
+  return const Locale('fr');
 }
 
 Future<void> setLocale(Locale locale) async {

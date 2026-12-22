@@ -43,7 +43,7 @@ class CommentLikeCountCapsule extends StatelessWidget {
             const Icon(
               EnteIcons.likeFilled,
               size: 14,
-              color: Color(0xFF08C225),
+              color: Color(0xFF5B3DF5),
             ),
             const SizedBox(width: 2),
             Text(

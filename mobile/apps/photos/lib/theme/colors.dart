@@ -246,8 +246,8 @@ const EnteColorScheme darkScheme = EnteColorScheme(
   redLightDark,
 );
 
-const Color backgroundColorLight = Color.fromRGBO(244, 244, 244, 1);
-const Color backgroundColorDark = Color.fromRGBO(22, 22, 22, 1);
+const Color backgroundColorLight = Color(0xFFF7F5FF);
+const Color backgroundColorDark = Color(0xFF14112B);
 
 const Color backgroundElevatedLight = Color.fromRGBO(255, 255, 255, 1);
 const Color backgroundElevated2Light = Color.fromRGBO(251, 251, 251, 1);
@@ -318,10 +318,10 @@ const Color strokeSolidFaintLight = Color.fromRGBO(221, 221, 221, 1);
 // Keep light for scanability.
 const Color qrBoxColor = Color.fromRGBO(245, 245, 247, 1);
 
-const Color _primary700 = Color.fromRGBO(0, 179, 60, 1);
-const Color _primary500 = Color.fromRGBO(29, 185, 84, 1);
-const Color _primary400 = Color.fromRGBO(38, 203, 95, 1);
-const Color _primary300 = Color.fromRGBO(1, 222, 77, 1);
+const Color _primary700 = Color.fromRGBO(74, 46, 212, 1);
+const Color _primary500 = Color.fromRGBO(91, 61, 245, 1);
+const Color _primary400 = Color.fromRGBO(113, 87, 247, 1);
+const Color _primary300 = Color.fromRGBO(139, 117, 249, 1);
 
 const Color _warning700 = Color.fromRGBO(234, 63, 63, 1);
 const Color _warning500 = Color.fromRGBO(255, 101, 101, 1);
@@ -334,13 +334,13 @@ const Color _caution500 = Color.fromRGBO(255, 194, 71, 1);
 const Color _golden700 = Color(0xFFFDB816);
 const Color _golden500 = Color(0xFFFFC336);
 
-const Color green = Color.fromRGBO(8, 194, 37, 1);
-const Color greenLightLight = Color.fromRGBO(231, 246, 233, 1);
+const Color green = Color.fromRGBO(91, 61, 245, 1);
+const Color greenLightLight = Color.fromRGBO(236, 232, 254, 1);
 const Color greenLightDark = Color.fromRGBO(33, 33, 33, 1);
-const Color greenDark = Color.fromRGBO(6, 157, 30, 1);
-const Color greenDarker = Color.fromRGBO(5, 124, 24, 1);
-const Color greenStrokeLight = Color.fromRGBO(186, 236, 194, 1);
-const Color greenStrokeDark = Color.fromRGBO(28, 65, 34, 1);
+const Color greenDark = Color.fromRGBO(74, 46, 212, 1);
+const Color greenDarker = Color.fromRGBO(58, 34, 173, 1);
+const Color greenStrokeLight = Color.fromRGBO(200, 190, 251, 1);
+const Color greenStrokeDark = Color.fromRGBO(45, 33, 110, 1);
 
 const Color red = Color.fromRGBO(246, 58, 58, 1);
 const Color redLightLight = Color.fromRGBO(250, 235, 235, 1);

@@ -5,7 +5,6 @@ import "package:ente_components/ente_components.dart";
 import "package:ente_components/hugeicons.dart";
 import 'package:ente_pure_utils/ente_pure_utils.dart';
 import "package:ente_strings/ente_strings.dart";
-import 'package:flutter_svg/flutter_svg.dart';
 import "package:intl/intl.dart";
 import "package:logging/logging.dart";
 import 'package:material_ui/material_ui.dart';
@@ -143,15 +142,22 @@ class _StatusBarWidgetState extends State<StatusBarWidget> {
                   },
                   child: const SyncStatusWidget(),
                 )
-              : SvgPicture.asset(
-                  "assets/ente-branding.svg",
-                  height: 15,
-                  colorFilter: ColorFilter.mode(
-                    Theme.of(context).brightness == Brightness.light
-                        ? Colors.black
-                        : Colors.white,
-                    BlendMode.srcIn,
-                  ),
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset("assets/savini_logo.png", height: 28),
+                    const SizedBox(width: 8),
+                    Text(
+                      "Savini",
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: Theme.of(context).brightness == Brightness.light
+                            ? const Color(0xFF14112B)
+                            : Colors.white,
+                      ),
+                    ),
+                  ],
                 ),
         ),
         _showErrorBanner
@@ -159,7 +165,8 @@ class _StatusBarWidgetState extends State<StatusBarWidget> {
             : const SizedBox.shrink(),
         if (_showErrorBanner) HeaderErrorWidget(error: _syncError),
         if (_shouldShowLargeBackupBanner) _largeBackupBanner(context),
-        if (_showMlBanner && !_showErrorBanner) const _MachineLearningBanner(),
+        if (_showMlBanner && !_showErrorBanner && false)
+          const _MachineLearningBanner(),
         if (_showVerificationBanner()) const _RecoveryKeyBanner(),
       ],
     );

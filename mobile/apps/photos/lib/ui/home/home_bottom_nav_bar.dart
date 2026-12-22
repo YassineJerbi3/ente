@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:ente_components/theme/icon_sizes.dart';
-import 'package:ente_components/theme/radii.dart';
-import 'package:ente_components/theme/spacing.dart';
 import 'package:ente_components/theme/theme.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,11 +9,11 @@ import 'package:photos/events/tab_changed_event.dart';
 import 'package:photos/models/home_tab.dart';
 import "package:photos/models/selected_albums.dart";
 import 'package:photos/models/selected_files.dart';
-import 'package:photos/ui/tabs/nav_bar.dart';
+import 'package:photos/services/account/user_service.dart';
+import 'package:photos/ui/settings/backup/backup_settings_screen.dart';
+import 'package:photos/ui/settings_page.dart';
 
 const double homeBottomNavigationBarHeight = 70;
-const double _homeNavButtonPadding = 10;
-const double _homeNavItemSpacing = 22;
 
 class HomeBottomNavigationBar extends StatefulWidget {
   const HomeBottomNavigationBar(
@@ -194,51 +192,90 @@ class _HomeNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.componentColors;
     final tabIndices = homeTabIndices(showFeed: showFeed);
-    return GNav(
-      curve: Curves.easeOutExpo,
-      backgroundColor: colors.fillLight,
-      mainAxisAlignment: MainAxisAlignment.center,
-      padding: const EdgeInsets.all(_homeNavButtonPadding),
-      duration: const Duration(milliseconds: 200),
-      gap: 0,
-      borderRadius: Radii.button,
-      boxShadow: const [
-        BoxShadow(
-          color: Color.fromRGBO(0, 0, 0, 0.25),
-          offset: Offset(0, 4),
-          blurRadius: 8.75,
-        ),
-      ],
-      tabBorderRadius: Radii.md,
-      tabBackgroundColor: colors.fillDark,
-      haptic: false,
-      selectedIndex: tabIndices.indexOf(selectedIndex),
-      onTabChange: (index) => onTabChange(tabIndices[index]),
-      tabs: List.generate(tabIndices.length, (index) {
-        final tabIndex = tabIndices[index];
-        final tab = _tabs[tabIndex];
-        return GButton(
-          margin: EdgeInsets.only(
-            left: index == 0 ? Spacing.lg : _homeNavItemSpacing,
-            right: index == tabIndices.length - 1
-                ? Spacing.lg
-                : _homeNavItemSpacing,
-            top: Spacing.md,
-            bottom: Spacing.md,
-          ),
-          text: '',
-          semanticLabel: tab.semanticLabel,
-          semanticIdentifier: tab.semanticIdentifier,
-          leading: SizedBox.square(
-            dimension: IconSizes.small,
-            child: _HomeNavIcon(
-              tab: tab,
-              selected: selectedIndex == tabIndex,
-              color: colors.iconColor,
+    const labels = ["Photos", "Albums", "", "Recherche"];
+    const primary = Color(0xFF5B3DF5);
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      width: MediaQuery.sizeOf(context).width - 32,
+      height: 64,
+      decoration: BoxDecoration(
+        color: colors.fillLight,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(color: Color(0x335B3DF5), blurRadius: 16),
+        ],
+      ),
+      child: Row(
+        children: [
+          for (final i in tabIndices.where((i) => _tabs[i].semanticLabel != "Feed"))
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: selectedIndex == i,
+                identifier: _tabs[i].semanticIdentifier,
+                child: InkWell(
+                  onTap: () => onTabChange(i),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _HomeNavIcon(
+                        tab: _tabs[i],
+                        selected: selectedIndex == i,
+                        color: selectedIndex == i ? primary : colors.iconColor,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        labels[i],
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: selectedIndex == i ? primary : colors.iconColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ),
-        );
-      }),
+          _action(colors.iconColor, Icons.cloud_upload_outlined, "Sauvegarde", () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const BackupSettingsScreen()),
+            );
+          }),
+          _action(colors.iconColor, Icons.person_outline, "Compte", () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => SettingsPage(
+                  emailNotifier: UserService.instance.emailValueNotifier,
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _action(Color color, IconData icon, String label, VoidCallback onTap) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 22, color: color),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

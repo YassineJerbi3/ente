@@ -583,6 +583,15 @@ class OnboardingPageScaffoldState extends State<OnboardingPageScaffold> {
   }
 
   Widget _buildIllustration() {
+    if (widget.illustration == OnboardingIllustration.login) {
+      return SizedBox(
+        width: widget.illustration.width,
+        height: widget.illustration.height,
+        child: Center(
+          child: Image.asset("assets/savini_logo.png", height: 120),
+        ),
+      );
+    }
     if (_fileLoader == null) return const SizedBox.shrink();
     return RepaintBoundary(
       child: SizedBox(

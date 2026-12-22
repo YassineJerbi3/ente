@@ -10,7 +10,6 @@ import "package:photos/app.dart";
 import 'package:photos/core/configuration.dart';
 import "package:photos/locale.dart";
 import "package:photos/service_locator.dart";
-import "package:photos/theme/ente_theme.dart";
 import 'package:photos/ui/account/email_entry_page.dart';
 import 'package:photos/ui/account/login_page.dart';
 import 'package:photos/ui/account/password_reentry_page.dart';
@@ -20,7 +19,6 @@ import 'package:photos/ui/components/models/button_type.dart';
 import 'package:photos/ui/payment/subscription.dart';
 import "package:photos/ui/settings/developer_settings_tap_area.dart";
 import "package:photos/ui/settings/developer_settings_widget.dart";
-import "package:rive/rive.dart" as rive;
 
 class LandingPageWidget extends StatefulWidget {
   const LandingPageWidget({required this.onStartWithoutAccount, super.key});
@@ -31,195 +29,159 @@ class LandingPageWidget extends StatefulWidget {
 }
 
 class _LandingPageWidgetState extends State<LandingPageWidget> {
-  late final rive.FileLoader _onboardingAnimationLoader;
+
+  static const _primary = Color(0xFF5B3DF5);
+  static const _ink = Color(0xFF14112B);
+
+  final _pages = PageController();
+  int _page = 0;
 
   @override
   void initState() {
     super.initState();
-    _onboardingAnimationLoader = rive.FileLoader.fromAsset(
-      "assets/onboarding.riv",
-      riveFactory: rive.Factory.flutter,
-    );
     Future(_showAutoLogoutDialogIfRequired);
   }
 
   @override
   void dispose() {
-    _onboardingAnimationLoader.dispose();
+    _pages.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final lightComponentTheme = ComponentTheme.lightTheme(
-      app: ComponentApp.photos,
-    );
+    final isLast = _page == 2;
     return Theme(
-      data: lightComponentTheme,
-      child: Builder(
-        builder: (context) {
-          final colorScheme = getEnteColorScheme(context);
-          return Scaffold(
-            backgroundColor: colorScheme.greenBase,
-            body: SafeArea(
-              child: DeveloperSettingsTapArea(
-                onSettingsChanged: () {
-                  setState(() {});
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            return SingleChildScrollView(
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  minHeight: constraints.maxHeight,
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    if (kDebugMode) _buildDebugLanguageButton(),
-
-                                    _buildOnboardingAnimation(),
-
-                                    Text(
-                                      context.strings.onboardingTitle,
-                                      textAlign: TextAlign.center,
-                                      textScaler: TextScaler.noScaling,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w800,
-                                        fontFamily: TextStyles.outfitFontFamily,
-                                        package: TextStyles.fontPackage,
-                                        fontSize: 28,
-                                        height: 30 / 28,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 24),
-
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 32,
-                                      ),
-                                      child: Text(
-                                        context.strings.onboardingOrganizeDesc,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyles.body.copyWith(
-                                          color: colorScheme.greenLight,
-                                        ),
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 32),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
+      data: ComponentTheme.lightTheme(app: ComponentApp.photos),
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: SafeArea(
+          child: DeveloperSettingsTapArea(
+            onSettingsChanged: () => setState(() {}),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              child: Column(
+                children: [
+                  if (kDebugMode) _buildDebugLanguageButton(),
+                  Expanded(
+                    child: PageView(
+                      controller: _pages,
+                      onPageChanged: (i) => setState(() => _page = i),
+                      children: [
+                        _slide(
+                          const Icon(Icons.cloud_upload_rounded, size: 140, color: _primary),
+                          "Sauvegarde automatique",
+                          "Ne perdez plus jamais vos souvenirs.",
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: ButtonComponent(
-                          variant: ButtonComponentVariant.neutral,
-                          density: ButtonComponentDensity.compact,
-                          label: context.strings.createMyAccount,
-                          onTap: () =>
-                              _navigateToAccount(const EmailEntryPage()),
-                          shouldSurfaceExecutionStates: false,
+                        _slide(
+                          const Icon(Icons.devices_rounded, size: 140, color: _primary),
+                          "Tous vos appareils",
+                          "Téléphone, tablette, ordinateur.",
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: TextButton(
-                            onPressed: () =>
-                                _navigateToAccount(const LoginPage()),
-                            style: TextButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: Colors.black,
-                              minimumSize: const Size.fromHeight(48),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 24,
-                                vertical: 14,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                            ),
-                            child: Text(
-                              context.strings.logInLabel,
-                              style: TextStyles.body.copyWith(
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (localSettings.showLocalGalleryModeOption) ...[
-                        const SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: TextButton(
-                              onPressed: _navigateWithoutAccount,
-                              style: TextButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                minimumSize: const Size.fromHeight(48),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 24,
-                                  vertical: 14,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                              ),
-                              child: Text(
-                                context.strings.continueWithoutAccount,
-                                style: TextStyles.bodyLink.copyWith(
-                                  color: Colors.white,
-                                  decorationColor: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
+                        _slide(
+                          Image.asset("assets/savini_logo.png", width: 140),
+                          "Savini",
+                          "Vos souvenirs, bien gardés.",
                         ),
                       ],
-                      const DeveloperSettingsWidget(),
-                    ],
+                    ),
                   ),
-                ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(
+                      3,
+                      (i) => Container(
+                        width: 9,
+                        height: 9,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: i == _page ? _primary : const Color(0xFFDCD6FB),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  if (!isLast)
+                    _button("Suivant", () {
+                      _pages.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOut,
+                      );
+                    })
+                  else ...[
+                    _button(
+                      context.strings.logInLabel,
+                      () => _navigateToAccount(const LoginPage()),
+                    ),
+                    TextButton(
+                      onPressed: () => _navigateToAccount(const EmailEntryPage()),
+                      child: Text(
+                        context.strings.createMyAccount,
+                        style: TextStyles.body.copyWith(color: _primary),
+                      ),
+                    ),
+                    if (localSettings.showLocalGalleryModeOption)
+                      TextButton(
+                        onPressed: _navigateWithoutAccount,
+                        child: Text(
+                          context.strings.continueWithoutAccount,
+                          style: TextStyles.body.copyWith(color: _ink),
+                        ),
+                      ),
+                  ],
+                  const DeveloperSettingsWidget(),
+                ],
               ),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildOnboardingAnimation() {
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.325,
+  Widget _slide(Widget art, String title, String text) {
+    return Center(
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            art,
+            const SizedBox(height: 40),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: TextStyles.outfitFontFamily,
+                package: TextStyles.fontPackage,
+                fontWeight: FontWeight.w800,
+                fontSize: 28,
+                color: _ink,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: TextStyles.body.copyWith(color: _ink),
+            ),
+          ],
+        ),
       ),
-      child: rive.RiveWidgetBuilder(
-        fileLoader: _onboardingAnimationLoader,
-        builder: (BuildContext context, rive.RiveState state) {
-          if (state is rive.RiveLoaded) {
-            return rive.RiveWidget(
-              controller: state.controller,
-              fit: rive.Fit.contain,
-            );
-          }
-          return const SizedBox.shrink();
-        },
+    );
+  }
+
+  Widget _button(String label, VoidCallback onTap) {
+    return SizedBox(
+      width: double.infinity,
+      child: TextButton(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          backgroundColor: _primary,
+          foregroundColor: Colors.white,
+          minimumSize: const Size.fromHeight(52),
+          shape: const StadiumBorder(),
+        ),
+        child: Text(label, style: TextStyles.body.copyWith(color: Colors.white)),
       ),
     );
   }

@@ -270,7 +270,7 @@ class _AllSearchSectionsState extends State<AllSearchSections> {
           final hasSurfacedFaces =
               resultsBySection[SectionType.face]!.isNotEmpty;
           final sectionWidgets = [
-            const RewindSearchTicket(),
+            const SizedBox.shrink(),
             hasSurfacedFaces
                 ? const SizedBox.shrink()
                 : Padding(

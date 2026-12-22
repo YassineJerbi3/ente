@@ -34,7 +34,7 @@ import "package:photos/ui/settings/ml/machine_learning_settings_page.dart";
 import "package:photos/ui/settings/notification_settings_screen.dart";
 import "package:photos/ui/settings/search/settings_search_registry.dart";
 import "package:photos/ui/settings/security/security_settings_page.dart";
-import "package:photos/ui/settings/storage_card_widget.dart";
+import "package:photos/ui/savini/savini_storage_card.dart";
 import "package:photos/ui/settings/streaming/video_streaming_settings_page.dart";
 import "package:photos/ui/settings/support/help_support_page.dart";
 import "package:photos/ui/settings/widget_settings_screen.dart";
@@ -70,7 +70,7 @@ class _SettingsBody extends StatelessWidget {
       animation: emailNotifier,
       builder: (context, _) {
         final email = hasLoggedIn ? emailNotifier.value ?? "" : "";
-        final title = email.isEmpty ? context.strings.settings : email;
+        final title = context.strings.settings;
 
         return SettingsPageScaffold(
           title: title,
@@ -82,6 +82,25 @@ class _SettingsBody extends StatelessWidget {
               ? null
               : () => _showVerifyIdentityDialog(context),
           children: [
+            if (email.isNotEmpty) ...[
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 28,
+                    backgroundColor: const Color(0xFF5B3DF5),
+                    child: Text(
+                      email[0].toUpperCase(),
+                      style: const TextStyle(color: Colors.white, fontSize: 22),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(email, style: TextStyle(color: colors.textBase)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+            ],
             if (showLoginEntry) ...[
               OfflineSettingsBanner(
                 onGetStarted: () {
@@ -98,7 +117,7 @@ class _SettingsBody extends StatelessWidget {
               const SizedBox(height: 8),
             ],
             if (hasLoggedIn && !isLocalGalleryMode) ...[
-              const StorageCardWidget(),
+              const SaviniStorageCard(),
               const SizedBox(height: 16),
               _buildMenuItem(
                 title: context.strings.account,
@@ -143,8 +162,6 @@ class _SettingsBody extends StatelessWidget {
               _buildFeaturesAndPlansCard(context),
               const SizedBox(height: 8),
             ],
-            AppEngagementSection(reviewUrl: ReviewService.url),
-            const SizedBox(height: 8),
             _buildMenuItem(
               title: context.strings.helpAndSupport,
               icon: HugeIcons.strokeRoundedHelpCircle,
@@ -164,10 +181,7 @@ class _SettingsBody extends StatelessWidget {
               const SizedBox(height: 8),
               _buildLogoutCard(context),
             ],
-            MoreFromEnteFooter(
-              currentApp: ComponentApp.photos,
-              onVersionTap: () => showChangeLogPage(context),
-            ),
+            const SizedBox(height: 8),
             if (hasLoggedIn &&
                 !isLocalGalleryMode &&
                 (flagService.flags.internalUser || kDebugMode)) ...[

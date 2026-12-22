@@ -98,7 +98,7 @@ class PublicLinkEnabledActionsWidget extends StatelessWidget {
                   return QrCodeDialog(
                     data: data,
                     title: collection.displayName,
-                    accentColor: const Color(0xFF08C225),
+                    accentColor: const Color(0xFF5B3DF5),
                     shareFileName: 'ente_qr_${collection.displayName}.png',
                     shareText:
                         'Scan this QR code to view my ${collection.displayName} album on ente',
