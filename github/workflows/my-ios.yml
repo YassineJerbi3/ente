@@ -1,0 +1,40 @@
+name: My iOS build
+on:
+    workflow_dispatch:
+
+jobs:
+    build-ios:
+        runs-on: macos-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: ./.github/actions/setup-flutter
+
+            - run: rustup update stable
+
+            - run: flutter pub get --enforce-lockfile
+              working-directory: mobile/apps/photos
+
+            - run: dart run rive_native:setup --clean --platform ios
+              working-directory: mobile/apps/photos
+
+            - run: cargo codegen frb photos
+              working-directory: rust
+
+            - run: pod install --deployment
+              working-directory: mobile/apps/photos/ios
+
+            - run: flutter build ios --release --no-codesign --dart-define=endpoint=http://192.168.0.114:8080
+              working-directory: mobile/apps/photos
+
+            - name: Package IPA
+              working-directory: mobile/apps/photos/build/ios/iphoneos
+              run: |
+                  mkdir Payload
+                  ditto Runner.app Payload/Runner.app
+                  ditto -c -k --keepParent Payload "$GITHUB_WORKSPACE/my-app.ipa"
+
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: my-app
+                  path: my-app.ipa
