@@ -7,7 +7,6 @@ import "package:logging/logging.dart";
 import 'package:material_ui/material_ui.dart';
 import 'package:photos/core/configuration.dart';
 import "package:photos/services/account/user_service.dart";
-import "package:photos/ui/account/onboarding_page_scaffold.dart";
 import "package:photos/ui/components/alert_bottom_sheet.dart";
 import "package:photos/ui/components/buttons/button_widget.dart"
     show ButtonAction;
@@ -17,7 +16,13 @@ import "package:photos/utils/email_util.dart";
 class LoginPasswordVerificationPage extends StatefulWidget {
   final PasswordLogin login;
 
-  const LoginPasswordVerificationPage({super.key, required this.login});
+  final String initialPassword;
+
+  const LoginPasswordVerificationPage({
+    super.key,
+    required this.login,
+    this.initialPassword = "",
+  });
 
   @override
   State<LoginPasswordVerificationPage> createState() =>
@@ -31,6 +36,7 @@ class _LoginPasswordVerificationPageState
   bool _isSubmitting = false;
   String? email;
   bool _hasPassword = false;
+  bool _auto = false;
   bool _isPasswordIncorrect = false;
   final Logger _logger = Logger("LoginPasswordVerificationPage");
 
@@ -41,6 +47,12 @@ class _LoginPasswordVerificationPageState
     if (kDebugMode) {
       _passwordController.text = const String.fromEnvironment("password");
       _hasPassword = _passwordController.text.isNotEmpty;
+    }
+    if (widget.initialPassword.isNotEmpty) {
+      _auto = true;
+      _passwordController.text = widget.initialPassword;
+      _hasPassword = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _autoVerify());
     }
   }
 
@@ -54,20 +66,45 @@ class _LoginPasswordVerificationPageState
 
   @override
   Widget build(BuildContext context) {
-    return OnboardingPageScaffold(
-      title: context.strings.enterPassword,
-      illustration: OnboardingIllustration.password,
-      body: _getBody(),
-      actions: [
-        ButtonComponent(
-          key: const ValueKey("verifyPasswordButton"),
-          label: context.strings.logInLabel,
-          shouldShowSuccessState: false,
-          isDisabled: !_hasPassword,
-          onTap: _verifyEnteredPassword,
+    // The login screen stays visible while the password is checked.
+    if (_auto) return const Scaffold(backgroundColor: Colors.transparent);
+    final colors = context.componentColors;
+    return Scaffold(
+      backgroundColor: colors.backgroundBase,
+      appBar: AppBar(backgroundColor: colors.backgroundBase, elevation: 0),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(28, 16, 28, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(child: Image.asset("assets/savini_logo.png", height: 80)),
+              const SizedBox(height: 32),
+              _getBody(),
+              const SizedBox(height: 24),
+              ButtonComponent(
+                key: const ValueKey("verifyPasswordButton"),
+                label: context.strings.logInLabel,
+                shouldShowSuccessState: false,
+                isDisabled: !_hasPassword,
+                onTap: _verifyEnteredPassword,
+              ),
+            ],
+          ),
         ),
-      ],
+      ),
     );
+  }
+
+  Future<void> _autoVerify() async {
+    if (!mounted) return;
+    await _verifyEnteredPassword();
+    if (!mounted) return;
+    if (ModalRoute.of(context)?.isCurrent ?? false) {
+      Navigator.of(context).pop(_isPasswordIncorrect);
+    } else {
+      setState(() => _auto = false);
+    }
   }
 
   Future<void> _verifyEnteredPassword() async {

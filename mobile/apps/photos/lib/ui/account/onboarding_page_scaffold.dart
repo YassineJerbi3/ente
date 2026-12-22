@@ -1,3 +1,6 @@
+import "package:ente_strings/ente_strings.dart";
+import "package:photos/ui/account/email_entry_page.dart";
+import "package:photos/ui/account/login_page.dart";
 import "dart:async";
 import "dart:math" as math;
 
@@ -473,6 +476,10 @@ class OnboardingPageScaffoldState extends State<OnboardingPageScaffold> {
   }
 
   Widget _buildHeader(ColorTokens colors, MediaQueryData mediaQuery) {
+    final isLogin = widget.title == "Connexion à Savini";
+    if (isLogin || widget.title == context.strings.createAccountTitle) {
+      return _saviniHeader(mediaQuery, isLogin);
+    }
     final illustration = widget.illustration;
     final compactIllustrationScale = mediaQuery.viewInsets.bottom > 0
         ? switch (illustration) {
@@ -579,6 +586,82 @@ class OnboardingPageScaffoldState extends State<OnboardingPageScaffold> {
           ],
         );
       },
+    );
+  }
+
+  Widget _saviniHeader(MediaQueryData mediaQuery, bool isLogin) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = dark ? Colors.white : const Color(0xFF14112B);
+    const primary = Color(0xFF5B3DF5);
+    Widget tab(String label, bool selected, Widget Function() page) {
+      return Expanded(
+        child: InkWell(
+          onTap: selected
+              ? null
+              : () => Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(builder: (_) => page()),
+                ),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  width: 3,
+                  color: selected ? primary : Colors.transparent,
+                ),
+              ),
+            ),
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: selected ? primary : ink,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return ClipRect(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(24, mediaQuery.padding.top, 24, 0),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.bottomCenter,
+          child: SizedBox(
+            width: mediaQuery.size.width - 48,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset("assets/savini_logo.png", height: 56),
+                    const SizedBox(width: 12),
+                    Text(
+                      "Savini",
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w800,
+                        color: ink,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 32),
+                Row(
+                  children: [
+                    tab("Connexion", isLogin, () => const LoginPage()),
+                    tab("Inscription", !isLogin, () => const EmailEntryPage()),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 

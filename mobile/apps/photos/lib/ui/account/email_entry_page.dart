@@ -6,6 +6,7 @@ import "package:ente_strings/ente_strings.dart";
 import 'package:material_ui/material_ui.dart';
 import 'package:photos/core/configuration.dart';
 import 'package:photos/services/account/user_service.dart';
+import "package:photos/ui/savini/savini_auth_view.dart";
 import "package:photos/ui/account/login_page.dart";
 import "package:photos/ui/account/onboarding_page_scaffold.dart";
 import 'package:photos/ui/common/web_page.dart';
@@ -23,6 +24,7 @@ class EmailEntryPage extends StatefulWidget {
 class _EmailEntryPageState extends State<EmailEntryPage> {
   final _config = Configuration.instance;
   final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
 
   String? _email;
   bool _emailIsValid = false;
@@ -46,45 +48,25 @@ class _EmailEntryPageState extends State<EmailEntryPage> {
   void dispose() {
     _emailValidationTimer?.cancel();
     _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final terms = TextFieldTapRegion(
-      groupId: _emailController,
-      child: _getTOSAgreement(),
-    );
-    return OnboardingPageScaffold(
-      title: context.strings.createAccountTitle,
-      illustration: OnboardingIllustration.login,
-      showDeveloperSettingsTapArea: true,
-      body: _getBody(terms: isKeyboardOpen ? terms : null),
-      actions: [
-        if (!isKeyboardOpen) terms,
-        TextFieldTapRegion(
-          groupId: _emailController,
-          child: ButtonComponent(
-            key: const ValueKey("createAccountButton"),
-            label: context.strings.createAccountTitle,
-            shouldShowSuccessState: false,
-            isDisabled: !_isFormValid(),
-            onTap: _isFormValid() ? _submitCreateAccount : null,
-          ),
-        ),
-        if (!isKeyboardOpen)
-          OnboardingAccountPrompt(
-            question: context.strings.alreadyHaveAnAccount,
-            actionLabel: context.strings.logInLabel,
-            onTap: () async {
-              FocusScope.of(context).unfocus();
-              await Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const LoginPage()));
-            },
-          ),
-      ],
+    return SaviniAuthView(
+      isLogin: false,
+      controller: _emailController,
+      passwordController: _passwordController,
+      onChanged: _onEmailChanged,
+      onSubmit: _isFormValid() ? _submitCreateAccount : null,
+      terms: _getTOSAgreement(),
+      error: _showEmailValidation && !_emailIsValid
+          ? context.strings.invalidEmailAddress
+          : null,
+      onSwitch: () => Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const LoginPage()),
+      ),
     );
   }
 
@@ -129,6 +111,7 @@ class _EmailEntryPageState extends State<EmailEntryPage> {
     }
     final email = _email!;
     _isSubmitting = true;
+    SaviniAuthView.pendingPassword = _passwordController.text;
     try {
       await UserService.instance.setEmail(email);
       await UserService.instance.setRefSource(

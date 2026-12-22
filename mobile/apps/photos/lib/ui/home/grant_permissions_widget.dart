@@ -68,6 +68,12 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
       riveFactory: rive.Factory.flutter,
     );
     WidgetsBinding.instance.addObserver(this);
+    // Savini does not show the backup intro page after login or signup.
+    if (!widget.startWithoutAccount) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onTapSkip();
+      });
+    }
     unawaited(_enterLocalGalleryIfPermitted());
   }
 
@@ -96,6 +102,11 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
   }
 
   Widget _buildOnlinePermissionScreen(BuildContext context) {
+    if (!widget.startWithoutAccount) {
+      return Scaffold(
+        backgroundColor: getEnteColorScheme(context).backgroundColour,
+      );
+    }
     final colorScheme = getEnteColorScheme(context);
     final skipLabelHeight =
         MediaQuery.textScalerOf(context).scale(TextStyles.body.fontSize!) *

@@ -357,7 +357,7 @@ class _RitualsDiscoverySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!flagService.ritualsFlag) {
+    if (true) {
       return const SizedBox.shrink();
     }
     return Padding(

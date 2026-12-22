@@ -182,7 +182,7 @@ class _SettingsBody extends StatelessWidget {
             const SizedBox(height: 8),
             if (hasLoggedIn &&
                 !isLocalGalleryMode &&
-                (flagService.flags.internalUser || kDebugMode)) ...[
+                false) ...[
               _buildMenuItem(
                 title: "Debug",
                 icon: HugeIcons.strokeRoundedBug02,

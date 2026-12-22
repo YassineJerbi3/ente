@@ -62,7 +62,7 @@ class _LandingPageWidgetState extends State<LandingPageWidget> {
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
               child: Column(
                 children: [
-                  if (kDebugMode) _buildDebugLanguageButton(),
+                  const SizedBox(height: 8),
                   Expanded(
                     child: PageView(
                       controller: _pages,
@@ -130,7 +130,6 @@ class _LandingPageWidgetState extends State<LandingPageWidget> {
                         ),
                       ),
                   ],
-                  const DeveloperSettingsWidget(),
                 ],
               ),
             ),

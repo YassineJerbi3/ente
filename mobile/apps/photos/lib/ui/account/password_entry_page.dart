@@ -1,3 +1,4 @@
+import "package:photos/ui/savini/savini_auth_view.dart";
 import "dart:async";
 
 import "package:ente_base/models/accounts.dart";
@@ -63,6 +64,17 @@ class _PasswordEntryPageState extends State<PasswordEntryPage> {
 
   bool get _isFormValid =>
       _passwordStrength >= kMildPasswordStrengthThreshold && _passwordsMatch;
+
+  @override
+  void initState() {
+    super.initState();
+    final pending = SaviniAuthView.pendingPassword;
+    if (pending.isEmpty) return;
+    SaviniAuthView.pendingPassword = "";
+    _passwordController1.text = pending;
+    _passwordController2.text = pending;
+    _passwordStrength = estimatePasswordStrength(pending);
+  }
 
   @override
   void dispose() {

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:photos/core/configuration.dart';
 import "package:photos/service_locator.dart";
 import 'package:photos/services/account/user_service.dart';
+import "package:photos/ui/savini/savini_auth_view.dart";
 import "package:photos/ui/account/email_entry_page.dart";
 import "package:photos/ui/account/login_pwd_verification_page.dart";
 import "package:photos/ui/account/onboarding_page_scaffold.dart";
@@ -23,8 +24,10 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _emailIsValid = false;
   bool _isSubmitting = false;
+  String? _passwordError;
   bool _showValidationMessage = false;
   String? _email;
   Timer? _validationTimer;
@@ -52,42 +55,37 @@ class _LoginPageState extends State<LoginPage> {
   void dispose() {
     _validationTimer?.cancel();
     _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return OnboardingPageScaffold(
-      title: "Connexion à Savini",
-      illustration: OnboardingIllustration.login,
-      showDeveloperSettingsTapArea: true,
-      body: _getBody(),
-      actions: [
-        TextFieldTapRegion(
-          groupId: _emailController,
-          child: ButtonComponent(
-            key: const ValueKey("logInButton"),
-            label: context.strings.continueLabel,
-            shouldShowSuccessState: false,
-            isDisabled: !_emailIsValid,
-            onTap: _emailIsValid ? _submitLoginEmail : null,
-          ),
-        ),
-        OnboardingAccountPrompt(
-          question: context.strings.dontHaveAnAccount,
-          actionLabel: context.strings.signUp,
-          onTap: () async {
-            FocusScope.of(context).unfocus();
-            await Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => EmailEntryPage(
-                  referralSource: isLocalGalleryMode ? "Offline" : null,
-                ),
-              ),
-            );
-          },
-        ),
-      ],
+    return SaviniAuthView(
+      isLogin: true,
+      controller: _emailController,
+      passwordController: _passwordController,
+      passwordError: _passwordError,
+      onForgot: () async {
+        final email = _emailController.text.trim();
+        if (!EmailValidator.validate(email)) return;
+        await UserService.instance.setEmail(email);
+        if (!context.mounted) return;
+        await UserService.instance.sendOtt(
+          context,
+          email,
+          isResetPasswordScreen: true,
+          isForgotPassword: true,
+        );
+      },
+      onChanged: _onEmailChanged,
+      onSubmit: _emailIsValid ? _submitLoginEmail : null,
+      error: _showValidationMessage && !_emailIsValid
+          ? context.strings.invalidEmailAddress
+          : null,
+      onSwitch: () => Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const EmailEntryPage()),
+      ),
     );
   }
 
@@ -163,6 +161,11 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
     _email = trimmed;
+    if (_passwordController.text.isEmpty) {
+      setState(() => _passwordError = "Entrez votre mot de passe");
+      return;
+    }
+    setState(() => _passwordError = null);
     _isSubmitting = true;
     try {
       await _onLoginPressed(trimmed);
@@ -181,14 +184,18 @@ class _LoginPageState extends State<LoginPage> {
     }
     if (login != null) {
       if (!mounted) return;
-      // ignore: unawaited_futures
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (BuildContext context) {
-            return LoginPasswordVerificationPage(login: login!);
-          },
+      final wrong = await Navigator.of(context).push<bool>(
+        PageRouteBuilder<bool>(
+          opaque: false,
+          pageBuilder: (_, _, _) => LoginPasswordVerificationPage(
+            login: login!,
+            initialPassword: _passwordController.text,
+          ),
         ),
       );
+      if (mounted && wrong == true) {
+        setState(() => _passwordError = "Mot de passe incorrect");
+      }
     } else {
       if (!mounted) return;
       await UserService.instance.sendOtt(
