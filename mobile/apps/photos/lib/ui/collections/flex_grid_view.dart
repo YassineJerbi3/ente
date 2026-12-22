@@ -234,7 +234,7 @@ class _CollectionsFlexiGridViewWidgetState
     final double screenWidth = MediaQuery.sizeOf(context).width;
     final int albumsCountInCrossAxis = max(
       screenWidth ~/ CollectionsFlexiGridViewWidget.maxThumbnailWidth,
-      3,
+      2,
     );
     final double sideOfThumbnail = widget.gridLayout.thumbnailSideFor(
       width: screenWidth,

@@ -254,7 +254,7 @@ class _DeviceFolderVerticalGridViewBodyState
     List<DeviceCollection> deviceCollections,
   ) {
     final double screenWidth = MediaQuery.sizeOf(context).width;
-    final int albumsCountInCrossAxis = max(screenWidth ~/ maxThumbnailWidth, 3);
+    final int albumsCountInCrossAxis = max(screenWidth ~/ maxThumbnailWidth, 2);
 
     final double totalCrossAxisSpacing =
         (albumsCountInCrossAxis - 1) * crossAxisSpacing;
