@@ -157,8 +157,6 @@ class _SettingsBody extends StatelessWidget {
               const SizedBox(height: 8),
             ],
             if (hasLoggedIn && !isLocalGalleryMode) ...[
-              _buildPersonalFeaturesCard(context),
-              const SizedBox(height: 8),
               _buildFeaturesAndPlansCard(context),
               const SizedBox(height: 8),
             ],
