@@ -81,7 +81,7 @@ class GalleryFileWidget extends StatefulWidget {
 }
 
 class _GalleryFileWidgetState extends State<GalleryFileWidget> {
-  static const borderRadius = BorderRadius.all(Radius.circular(1));
+  static const borderRadius = BorderRadius.all(Radius.circular(10));
   static final _logger = Logger("GalleryFileWidget");
   late bool _isFileSelected;
   late final _heroThumbnailKey = GlobalKey();

@@ -68,7 +68,7 @@ class GalleryGroups {
   final bool sortOrderAsc;
   final double widthAvailable;
   final double groupHeaderExtent;
-  static const double spacing = galleryGridSpacing;
+  static const double spacing = 4;
   GalleryGroups({
     required this.allFiles,
     required this.groupType,

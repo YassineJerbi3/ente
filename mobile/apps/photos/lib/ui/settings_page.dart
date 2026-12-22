@@ -1,3 +1,5 @@
+import "package:photos/ui/payment/subscription.dart";
+import "package:photos/ui/savini/savini_settings_view.dart";
 import "package:ente_components/ente_components.dart";
 import "package:ente_components/hugeicons.dart";
 import "package:ente_lock_screen/local_authentication_service.dart";
@@ -70,6 +72,28 @@ class _SettingsBody extends StatelessWidget {
       animation: emailNotifier,
       builder: (context, _) {
         final email = hasLoggedIn ? emailNotifier.value ?? "" : "";
+        if (email.isNotEmpty && !isLocalGalleryMode) {
+          void open(Widget page) => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => page));
+          return SaviniSettingsView(
+            email: email,
+            onLogout: () => _onLogoutTapped(context),
+            main: [
+              SaviniSettingsItem(Icons.person_outline, "Compte", () => open(const AccountSettingsPage())),
+              SaviniSettingsItem(Icons.notifications_none, "Notifications", () => open(const NotificationSettingsScreen())),
+              SaviniSettingsItem(Icons.cloud_upload_outlined, "Sauvegarde", () => open(const BackupSettingsPage())),
+              SaviniSettingsItem(Icons.storage_outlined, "Stockage", () => open(getSubscriptionPage())),
+              SaviniSettingsItem(Icons.palette_outlined, "Apparence", () => open(const AppearanceSettingsPage())),
+            ],
+            more: [
+              SaviniSettingsItem(Icons.lock_outline, "Sécurité", () => open(const SecuritySettingsPage())),
+              SaviniSettingsItem(Icons.help_outline, "Aide", () => open(const HelpSupportPage())),
+              SaviniSettingsItem(Icons.info_outline, "À propos", () => open(const AboutUsPage())),
+            ],
+          );
+        }
+
         final title = context.strings.settings;
 
         return SettingsPageScaffold(
@@ -128,6 +152,14 @@ class _SettingsBody extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               _buildMenuItem(
+                title: context.strings.notifications,
+                icon: HugeIcons.strokeRoundedNotification01,
+                onTap: () async {
+                  await routeToPage(context, const NotificationSettingsScreen());
+                },
+              ),
+              const SizedBox(height: 8),
+              _buildMenuItem(
                 title: context.strings.backup,
                 icon: HugeIcons.strokeRoundedCloudUpload,
                 onTap: () async {
@@ -135,15 +167,15 @@ class _SettingsBody extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 8),
+              _buildMenuItem(
+                title: "Stockage",
+                icon: HugeIcons.strokeRoundedDatabase,
+                onTap: () async {
+                  await routeToPage(context, getSubscriptionPage());
+                },
+              ),
+              const SizedBox(height: 8),
             ],
-            _buildMenuItem(
-              title: context.strings.security,
-              icon: HugeIcons.strokeRoundedSecurityCheck,
-              onTap: () async {
-                await routeToPage(context, const SecuritySettingsPage());
-              },
-            ),
-            const SizedBox(height: 8),
             _buildMenuItem(
               title: context.strings.appearance,
               icon: HugeIcons.strokeRoundedPaintBoard,
@@ -152,12 +184,16 @@ class _SettingsBody extends StatelessWidget {
               },
             ),
             const SizedBox(height: 8),
+            _buildMenuItem(
+              title: context.strings.security,
+              icon: HugeIcons.strokeRoundedSecurityCheck,
+              onTap: () async {
+                await routeToPage(context, const SecuritySettingsPage());
+              },
+            ),
+            const SizedBox(height: 8),
             if (isLocalGalleryMode) ...[
               _buildOfflineFeaturesCard(context),
-              const SizedBox(height: 8),
-            ],
-            if (hasLoggedIn && !isLocalGalleryMode) ...[
-              _buildFeaturesAndPlansCard(context),
               const SizedBox(height: 8),
             ],
             _buildMenuItem(

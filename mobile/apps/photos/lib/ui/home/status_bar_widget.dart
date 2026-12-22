@@ -21,6 +21,7 @@ import 'package:photos/events/tab_changed_event.dart';
 import 'package:photos/models/file/file.dart';
 import 'package:photos/models/home_tab.dart';
 import 'package:photos/models/metadata/common_keys.dart';
+import "package:photos/ui/savini/savini_home_backup_card.dart";
 import "package:photos/service_locator.dart";
 import 'package:photos/services/collections_service.dart';
 import 'package:photos/services/filter/db_filters.dart';
@@ -128,7 +129,7 @@ class _StatusBarWidgetState extends State<StatusBarWidget> {
       children: [
         if (isChristmasPeriod()) const ChristmasLightsBanner(),
         HomeHeaderWidget(
-          centerWidget: _showStatus && !_showErrorBanner
+          centerWidget: false
               ? GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
@@ -160,6 +161,7 @@ class _StatusBarWidgetState extends State<StatusBarWidget> {
                   ],
                 ),
         ),
+        const SaviniHomeBackupCard(),
         _showErrorBanner
             ? Divider(height: 8, color: getEnteColorScheme(context).strokeFaint)
             : const SizedBox.shrink(),
