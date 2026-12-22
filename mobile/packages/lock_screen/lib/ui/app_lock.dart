@@ -37,7 +37,7 @@ class AppLock extends StatefulWidget {
     required this.supportedLocales,
     required this.localizationsDelegates,
     required this.localeListResolutionCallback,
-    this.debugShowCheckedModeBanner = true,
+    this.debugShowCheckedModeBanner = false,
     this.enabled,
     this.forceLockOnLaunch,
     this.locale,

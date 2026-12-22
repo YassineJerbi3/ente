@@ -11,6 +11,7 @@ import "package:photos/service_locator.dart";
 import "package:photos/services/account/user_service.dart";
 import "package:photos/services/sync/local_sync_service.dart";
 import "package:photos/services/sync/sync_service.dart";
+import "package:photos/ui/savini/savini_backup_ring.dart";
 import "package:photos/ui/common/backup_flow_helper.dart";
 import "package:photos/ui/home/large_backup_screen.dart";
 
@@ -29,6 +30,7 @@ class BackupSettingsScreen extends StatelessWidget {
     return SettingsPageScaffold(
       title: l10n.backupSettings,
       children: [
+        const SaviniBackupRing(),
         _toggleItem(
           context,
           title: l10n.backupOverMobileData,

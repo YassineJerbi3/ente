@@ -174,7 +174,7 @@ class _MemoriesStripWidgetState extends State<MemoriesStripWidget> {
           return SizedBox(height: cardHeight + 24);
         }
         final rewind = RewindEntry.current();
-        if (_memories.isEmpty && rewind == null) {
+        if (_memories.isEmpty) {
           return const SizedBox.shrink();
         }
         final cards = _buildCards(_memories, cardHeight, rewind);
