@@ -144,7 +144,7 @@ class _StatusBarWidgetState extends State<StatusBarWidget> {
                   child: const SyncStatusWidget(),
                 )
               : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Image.asset("assets/savini_logo.png", height: 28),
                     const SizedBox(width: 8),

@@ -207,7 +207,7 @@ class _HomeNavBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (final i in tabIndices.where((i) => _tabs[i].semanticLabel != "Feed"))
+          for (final i in tabIndices.where((i) => i == 0 || i == 1))
             Expanded(
               child: Semantics(
                 button: true,

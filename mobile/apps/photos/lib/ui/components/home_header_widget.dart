@@ -1,8 +1,11 @@
 import "package:ente_components/hugeicons.dart";
 import 'package:material_ui/material_ui.dart';
-import "package:photos/service_locator.dart";
-import "package:photos/ui/common/backup_flow_helper.dart";
+import 'package:photos/core/event_bus.dart';
+import 'package:photos/events/tab_changed_event.dart';
+import 'package:photos/models/home_tab.dart';
+import 'package:photos/services/account/user_service.dart';
 import 'package:photos/ui/components/buttons/icon_button_widget.dart';
+import 'package:photos/ui/settings_page.dart';
 
 class HomeHeaderWidget extends StatefulWidget {
   final Widget centerWidget;
@@ -15,39 +18,40 @@ class HomeHeaderWidget extends StatefulWidget {
 class _HomeHeaderWidgetState extends State<HomeHeaderWidget> {
   @override
   Widget build(BuildContext context) {
-    final showAddAlbumAction =
-        !isLocalGalleryMode || permissionService.hasGrantedLimitedPermissions();
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButtonWidget(
-              iconButtonType: IconButtonType.primary,
-              iconWidget: const HugeIcon(icon: HugeIcons.strokeRoundedMenu01),
-              onTap: () {
-                Scaffold.of(context).openDrawer();
-              },
-            ),
-          ],
-        ),
-        Expanded(
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            child: widget.centerWidget,
-          ),
-        ),
-        showAddAlbumAction
-            ? IconButtonWidget(
-                iconWidget: const HugeIcon(
-                  icon: HugeIcons.strokeRoundedUpload01,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+      child: Row(
+        children: [
+          Expanded(child: widget.centerWidget),
+          IconButtonWidget(
+            iconButtonType: IconButtonType.primary,
+            iconWidget: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01),
+            onTap: () {
+              Bus.instance.fire(
+                TabChangedEvent(
+                  searchTabIndex,
+                  TabChangedEventSource.mlConsent,
                 ),
-                iconButtonType: IconButtonType.primary,
-                onTap: () async => handleFullPermissionBackupFlow(context),
-              )
-            : const SizedBox(width: 48, height: 48),
-      ],
+              );
+            },
+          ),
+          IconButtonWidget(
+            iconButtonType: IconButtonType.primary,
+            iconWidget: const HugeIcon(
+              icon: HugeIcons.strokeRoundedSettings01,
+            ),
+            onTap: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => SettingsPage(
+                    emailNotifier: UserService.instance.emailValueNotifier,
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
