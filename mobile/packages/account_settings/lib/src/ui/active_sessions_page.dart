@@ -40,10 +40,32 @@ class _ActiveSessionsPageState extends State<ActiveSessionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return SettingsPageScaffold(
-      title: context.strings.activeSessions,
-      padding: EdgeInsets.zero,
-      children: _getBodyChildren(context),
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final background = dark ? const Color(0xFF14112B) : const Color(0xFFF7F5FF);
+    final ink = dark ? Colors.white : const Color(0xFF14112B);
+    return Scaffold(
+      backgroundColor: background,
+      appBar: AppBar(
+        backgroundColor: background,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        iconTheme: IconThemeData(color: ink),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+        children: [
+          Text(
+            context.strings.activeSessions,
+            style: TextStyle(
+              fontSize: 30,
+              fontWeight: FontWeight.w700,
+              color: ink,
+            ),
+          ),
+          const SizedBox(height: 20),
+          ..._getBodyChildren(context),
+        ],
+      ),
     );
   }
 
@@ -65,47 +87,42 @@ class _ActiveSessionsPageState extends State<ActiveSessionsPage> {
   }
 
   Widget _getSessionWidget(ActiveSession session) {
-    final colors = context.componentColors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = dark ? Colors.white : const Color(0xFF14112B);
+    const primary = Color(0xFF5B3DF5);
     final lastUsedAt = DateTime.fromMicrosecondsSinceEpoch(session.lastUsedAt);
-    return Column(
-      children: [
-        InkWell(
-          onTap: () => _showSessionTerminationDialog(session),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _getUAWidget(session),
-                const Padding(padding: EdgeInsets.all(4)),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        session.ip,
-                        style: TextStyles.body.copyWith(
-                          color: colors.textLight,
-                        ),
-                      ),
-                    ),
-                    const Padding(padding: EdgeInsets.all(8)),
-                    Flexible(
-                      child: Text(
-                        getFormattedTime(lastUsedAt, context: context),
-                        style: TextStyles.mini.copyWith(
-                          color: colors.textLight,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: dark ? const Color(0xFF211D3D) : Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 8,
+          ),
+          leading: CircleAvatar(
+            backgroundColor: primary.withValues(alpha: 0.12),
+            child: const Icon(Icons.devices_outlined, color: primary),
+          ),
+          title: Text(
+            session.isCurrent
+                ? context.strings.thisDevice
+                : session.prettyUserAgent,
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: session.isCurrent ? primary : ink,
             ),
           ),
+          subtitle: Text(
+            "${session.ip}\n${getFormattedTime(lastUsedAt, context: context)}",
+            style: TextStyle(color: ink.withValues(alpha: 0.6)),
+          ),
+          trailing: const Icon(Icons.logout, color: Color(0xFFFF6B58)),
+          onTap: () => _showSessionTerminationDialog(session),
         ),
-        Divider(color: colors.strokeFaint),
-      ],
+      ),
     );
   }
 
@@ -171,20 +188,6 @@ class _ActiveSessionsPageState extends State<ActiveSessionsPage> {
           ],
         );
       },
-    );
-  }
-
-  Widget _getUAWidget(ActiveSession session) {
-    final colors = context.componentColors;
-    if (session.isCurrent) {
-      return Text(
-        context.strings.thisDevice,
-        style: TextStyles.bodyBold.copyWith(color: colors.primary),
-      );
-    }
-    return Text(
-      session.prettyUserAgent,
-      style: TextStyles.bodyBold.copyWith(color: colors.textBase),
     );
   }
 }

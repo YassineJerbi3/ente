@@ -2,7 +2,6 @@ import "dart:async";
 
 import "package:ente_account_settings/account_settings.dart";
 import "package:ente_components/ente_components.dart";
-import "package:ente_components/hugeicons.dart";
 import "package:ente_lock_screen/local_authentication_service.dart";
 import "package:ente_lock_screen/ui/lock_screen_options.dart";
 import "package:ente_strings/ente_strings.dart";
@@ -14,9 +13,10 @@ import "package:photos/core/error-reporting/super_logging.dart";
 import "package:photos/core/event_bus.dart";
 import "package:photos/events/user_details_changed_event.dart";
 import "package:photos/service_locator.dart";
-import "package:photos/services/account/passkey_service.dart";
 import "package:photos/services/account/user_service.dart";
 import "package:photos/ui/notification/toast.dart";
+import 'package:photos/ui/savini/savini_l10n.dart';
+import 'package:photos/ui/savini/savini_ui.dart';
 import "package:photos/utils/dialog_util.dart";
 
 class SecuritySettingsPage extends StatefulWidget {
@@ -59,63 +59,90 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
     final showAccountSecurity =
         _config.hasConfiguredAccount() && !isLocalGalleryMode;
 
-    return SettingsPageScaffold(
-      title: l10n.security,
-      children: [
-        if (showAccountSecurity) ...[
-          SettingsItem(
-            title: l10n.twofactor,
-            icon: HugeIcons.strokeRoundedSmartPhone01,
-            trailing: _buildTwoFactorControl(),
-          ),
-          const SizedBox(height: 8),
-          SettingsItem(
-            title: l10n.emailVerificationToggle,
-            icon: HugeIcons.strokeRoundedMailSecure01,
-            trailing: ToggleSwitchComponent.async(
-              value: () => UserService.instance.hasEmailMFAEnabled(),
-              onChanged: () => _onEmailMFAToggle(context),
+    Widget row(
+      IconData icon,
+      String label, {
+      Widget? trailing,
+      VoidCallback? onTap,
+    }) => ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      leading: Icon(icon, color: saviniPrimary),
+      title: Text(
+        label,
+        style: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: saviniInk(context),
+        ),
+      ),
+      trailing:
+          trailing ?? Icon(Icons.chevron_right, color: saviniInk(context)),
+      onTap: onTap,
+    );
+    Widget card(List<Widget> children) => Material(
+      color: saviniCardColor(context),
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: children),
+    );
+
+    return Scaffold(
+      backgroundColor: saviniBackground(context),
+      appBar: saviniAppBar(context),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+        children: [
+          SaviniTitle(l10n.security),
+          const SizedBox(height: 24),
+          const SaviniBadge(Icons.shield_outlined),
+          const SizedBox(height: 24),
+          if (showAccountSecurity) ...[
+            card([
+              row(
+                Icons.phone_android,
+                l10n.twofactor,
+                trailing: _buildTwoFactorControl(),
+              ),
+              row(
+                Icons.mark_email_read_outlined,
+                l10n.emailVerificationToggle,
+                trailing: ToggleSwitchComponent.async(
+                  value: () => UserService.instance.hasEmailMFAEnabled(),
+                  onChanged: () => _onEmailMFAToggle(context),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 16),
+          ],
+          card([
+            row(
+              Icons.lock_outline,
+              l10n.appLock,
+              onTap: () => _onAppLockTap(context),
             ),
-          ),
-          const SizedBox(height: 8),
-          SettingsItem(
-            title: context.strings.passkey,
-            icon: HugeIcons.strokeRoundedFingerAccess,
-            onTap: () async => _onPasskeyTap(context),
-          ),
-          const SizedBox(height: 8),
+            row(
+              Icons.bug_report_outlined,
+              l10n.crashReporting,
+              trailing: ToggleSwitchComponent.async(
+                value: () => SuperLogging.shouldReportCrashes(),
+                onChanged: () async {
+                  await SuperLogging.setShouldReportCrashes(
+                    !SuperLogging.shouldReportCrashes(),
+                  );
+                  if (mounted) {
+                    setState(() {});
+                  }
+                },
+              ),
+            ),
+            if (showAccountSecurity)
+              row(
+                Icons.devices_outlined,
+                l10n.activeSessions,
+                onTap: () => _onActiveSessionsTap(context),
+              ),
+          ]),
         ],
-        SettingsItem(
-          title: l10n.appLock,
-          icon: HugeIcons.strokeRoundedSquareLock02,
-          onTap: () async => _onAppLockTap(context),
-        ),
-        const SizedBox(height: 8),
-        SettingsItem(
-          title: l10n.crashReporting,
-          icon: HugeIcons.strokeRoundedBug02,
-          trailing: ToggleSwitchComponent.async(
-            value: () => SuperLogging.shouldReportCrashes(),
-            onChanged: () async {
-              await SuperLogging.setShouldReportCrashes(
-                !SuperLogging.shouldReportCrashes(),
-              );
-              if (mounted) {
-                setState(() {});
-              }
-            },
-          ),
-        ),
-        if (showAccountSecurity) ...[
-          const SizedBox(height: 8),
-          SettingsItem(
-            title: l10n.activeSessions,
-            icon: HugeIcons.strokeRoundedComputerPhoneSync,
-            showOnlyLoadingState: true,
-            onTap: () async => _onActiveSessionsTap(context),
-          ),
-        ],
-      ],
+      ),
     );
   }
 
@@ -237,14 +264,6 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
     }
   }
 
-  Future<void> _onPasskeyTap(BuildContext context) async {
-    final hasAuthenticated = await LocalAuthenticationService.instance
-        .requestLocalAuthentication(context, context.strings.authToViewPasskey);
-    if (hasAuthenticated && mounted && context.mounted) {
-      await PasskeyService.instance.openPasskeyPage(context);
-    }
-  }
-
   Future<void> _onAppLockTap(BuildContext context) async {
     if (await LocalAuthentication().isDeviceSupported()) {
       if (!context.mounted) return;
@@ -269,7 +288,11 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
       await showErrorDialog(
         context,
         context.strings.noSystemLockFound,
-        context.strings.toEnableAppLockPleaseSetupDevicePasscodeOrScreen,
+        context.tr(
+          "Pour verrouiller l'application, ajoutez d'abord un code de verrouillage dans les réglages du téléphone.",
+          "To enable app lock, first set a screen lock in your phone settings.",
+          "لقفل التطبيق، أضف أولاً قفل شاشة في إعدادات الهاتف.",
+        ),
       );
     }
   }
