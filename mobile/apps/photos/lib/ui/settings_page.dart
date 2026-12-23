@@ -1,4 +1,6 @@
+import 'package:photos/ui/savini/savini_l10n.dart';
 import "package:photos/ui/payment/subscription.dart";
+import 'package:photos/ui/savini/savini_storage_page.dart';
 import "package:photos/ui/savini/savini_settings_view.dart";
 import "package:ente_components/ente_components.dart";
 import "package:ente_components/hugeicons.dart";
@@ -80,16 +82,16 @@ class _SettingsBody extends StatelessWidget {
             email: email,
             onLogout: () => _onLogoutTapped(context),
             main: [
-              SaviniSettingsItem(Icons.person_outline, "Compte", () => open(const AccountSettingsPage())),
-              SaviniSettingsItem(Icons.notifications_none, "Notifications", () => open(const NotificationSettingsScreen())),
-              SaviniSettingsItem(Icons.cloud_upload_outlined, "Sauvegarde", () => open(const BackupSettingsPage())),
-              SaviniSettingsItem(Icons.storage_outlined, "Stockage", () => open(getSubscriptionPage())),
-              SaviniSettingsItem(Icons.palette_outlined, "Apparence", () => open(const AppearanceSettingsPage())),
+              SaviniSettingsItem(Icons.person_outline, context.tr("Compte", "Account", "الحساب"), () => open(const AccountSettingsPage())),
+              SaviniSettingsItem(Icons.notifications_none, context.tr("Notifications", "Notifications", "الإشعارات"), () => open(const NotificationSettingsScreen())),
+              SaviniSettingsItem(Icons.cloud_upload_outlined, context.tr("Sauvegarde", "Backup", "النسخ الاحتياطي"), () => open(const BackupSettingsPage())),
+              SaviniSettingsItem(Icons.storage_outlined, context.tr("Stockage", "Storage", "التخزين"), () => open(const SaviniStoragePage())),
+              SaviniSettingsItem(Icons.palette_outlined, context.tr("Apparence", "Appearance", "المظهر"), () => open(const AppearanceSettingsPage())),
             ],
             more: [
-              SaviniSettingsItem(Icons.lock_outline, "Sécurité", () => open(const SecuritySettingsPage())),
-              SaviniSettingsItem(Icons.help_outline, "Aide", () => open(const HelpSupportPage())),
-              SaviniSettingsItem(Icons.info_outline, "À propos", () => open(const AboutUsPage())),
+              SaviniSettingsItem(Icons.lock_outline, context.tr("Sécurité", "Security", "الأمان"), () => open(const SecuritySettingsPage())),
+              SaviniSettingsItem(Icons.help_outline, context.tr("Aide", "Help", "مساعدة"), () => open(const HelpSupportPage())),
+              SaviniSettingsItem(Icons.info_outline, context.tr("À propos", "About", "حول"), () => open(const AboutUsPage())),
             ],
           );
         }
@@ -168,7 +170,7 @@ class _SettingsBody extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               _buildMenuItem(
-                title: "Stockage",
+                title: context.tr("Stockage", "Storage", "التخزين"),
                 icon: HugeIcons.strokeRoundedDatabase,
                 onTap: () async {
                   await routeToPage(context, getSubscriptionPage());

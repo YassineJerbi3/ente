@@ -1,3 +1,4 @@
+import 'package:photos/ui/savini/savini_l10n.dart';
 import "dart:async";
 
 import "package:ente_components/ente_components.dart";
@@ -70,18 +71,18 @@ class _LandingPageWidgetState extends State<LandingPageWidget> {
                       children: [
                         _slide(
                           const Icon(Icons.cloud_upload_rounded, size: 140, color: _primary),
-                          "Sauvegarde automatique",
-                          "Ne perdez plus jamais vos souvenirs.",
+                          context.tr("Sauvegarde automatique", "Automatic backup", "نسخ احتياطي تلقائي"),
+                          context.tr("Ne perdez plus jamais vos souvenirs.", "Never lose your memories.", "لا تفقد ذكرياتك أبداً."),
                         ),
                         _slide(
                           const Icon(Icons.devices_rounded, size: 140, color: _primary),
-                          "Tous vos appareils",
-                          "Téléphone, tablette, ordinateur.",
+                          context.tr("Tous vos appareils", "All your devices", "كل أجهزتك"),
+                          context.tr("Téléphone, tablette, ordinateur.", "Phone, tablet, computer.", "هاتف، لوحة، حاسوب."),
                         ),
                         _slide(
                           Image.asset("assets/savini_logo.png", width: 140),
                           "Savini",
-                          "Vos souvenirs, bien gardés.",
+                          context.tr("Vos souvenirs, bien gardés.", "Your memories, well kept.", "ذكرياتك في أمان."),
                         ),
                       ],
                     ),
@@ -103,7 +104,7 @@ class _LandingPageWidgetState extends State<LandingPageWidget> {
                   ),
                   const SizedBox(height: 24),
                   if (!isLast)
-                    _button("Suivant", () {
+                    _button(context.tr("Suivant", "Next", "التالي"), () {
                       _pages.nextPage(
                         duration: const Duration(milliseconds: 300),
                         curve: Curves.easeOut,

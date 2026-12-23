@@ -1,8 +1,6 @@
 import "dart:async";
 
 import "package:ente_account_settings/account_settings.dart";
-import "package:ente_components/ente_components.dart";
-import "package:ente_components/hugeicons.dart";
 import "package:ente_crypto/ente_crypto.dart";
 import "package:ente_lock_screen/local_authentication_service.dart";
 import "package:ente_strings/ente_strings.dart";
@@ -14,7 +12,7 @@ import "package:photos/ui/account/password_entry_page.dart";
 import "package:photos/ui/account/recovery_key_page.dart";
 import "package:photos/ui/payment/subscription.dart";
 import "package:photos/utils/dialog_util.dart";
-import "package:url_launcher/url_launcher_string.dart";
+import 'package:photos/ui/savini/savini_ui.dart';
 
 class AccountSettingsPage extends StatelessWidget {
   const AccountSettingsPage({super.key});
@@ -23,54 +21,67 @@ class AccountSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.strings;
 
-    return SettingsPageScaffold(
-      title: l10n.account,
-      children: [
-        SettingsItem(
-          title: l10n.manageSubscription,
-          icon: HugeIcons.strokeRoundedCreditCard,
-          showOnlyLoadingState: true,
-          onTap: () async => _onManageSubscriptionTapped(context),
+    Widget row(
+      IconData icon,
+      String label,
+      Future<void> Function(BuildContext) onTap, {
+      Color? color,
+    }) {
+      final ink = color ?? saviniInk(context);
+      return ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+        leading: Icon(icon, color: color ?? saviniPrimary),
+        title: Text(
+          label,
+          style: TextStyle(fontWeight: FontWeight.w600, color: ink),
         ),
-        const SizedBox(height: 8),
-        SettingsItem(
-          title: l10n.changeEmail,
-          icon: HugeIcons.strokeRoundedMail01,
-          showOnlyLoadingState: true,
-          onTap: () async => _onChangeEmailTapped(context),
-        ),
-        const SizedBox(height: 8),
-        SettingsItem(
-          title: l10n.changePassword,
-          icon: HugeIcons.strokeRoundedLockPassword,
-          showOnlyLoadingState: true,
-          onTap: () async => _onChangePasswordTapped(context),
-        ),
-        const SizedBox(height: 8),
-        SettingsItem(
-          title: l10n.recoveryKey,
-          icon: HugeIcons.strokeRoundedKey01,
-          showOnlyLoadingState: true,
-          onTap: () async => _onRecoveryKeyTapped(context),
-        ),
-        const SizedBox(height: 8),
-        SettingsItem(
-          title: l10n.exportYourData,
-          icon: HugeIcons.strokeRoundedDownload04,
-          onTap: () async {
-            await launchUrlString(
-              "https://ente.com/help/photos/migration/export/",
-            );
-          },
-        ),
-        const SizedBox(height: 8),
-        SettingsItem(
-          title: l10n.deleteAccount,
-          icon: HugeIcons.strokeRoundedDelete02,
-          isDestructive: true,
-          onTap: () async => _onDeleteAccountTapped(context),
-        ),
-      ],
+        trailing: Icon(Icons.chevron_right, color: ink),
+        onTap: () async => onTap(context),
+      );
+    }
+
+    Widget card(List<Widget> children) => Material(
+      color: saviniCardColor(context),
+      elevation: 2,
+      shadowColor: const Color(0x225B3DF5),
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: children),
+    );
+
+    return Scaffold(
+      backgroundColor: saviniBackground(context),
+      appBar: saviniAppBar(context),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+        children: [
+          SaviniTitle(l10n.account),
+          const SizedBox(height: 20),
+          card([
+            row(
+              Icons.credit_card_outlined,
+              l10n.manageSubscription,
+              _onManageSubscriptionTapped,
+            ),
+            row(Icons.mail_outline, l10n.changeEmail, _onChangeEmailTapped),
+            row(
+              Icons.lock_outline,
+              l10n.changePassword,
+              _onChangePasswordTapped,
+            ),
+            row(Icons.key_outlined, l10n.recoveryKey, _onRecoveryKeyTapped),
+          ]),
+          const SizedBox(height: 16),
+          card([
+            row(
+              Icons.delete_outline,
+              l10n.deleteAccount,
+              _onDeleteAccountTapped,
+              color: const Color(0xFFFF6B58),
+            ),
+          ]),
+        ],
+      ),
     );
   }
 

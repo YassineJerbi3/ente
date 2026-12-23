@@ -1,3 +1,4 @@
+import 'package:photos/ui/savini/savini_l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photos/core/event_bus.dart';
 import 'package:photos/events/sync_status_update_event.dart';
@@ -14,26 +15,26 @@ class SaviniBackupRing extends StatelessWidget {
       builder: (context, snapshot) {
         final event = snapshot.data;
         double? value = 0;
-        var text = "En attente";
+        var text = context.tr("En attente", "Waiting", "في الانتظار");
         if (event != null) {
           switch (event.status) {
             case SyncStatus.inProgress:
               final total = event.total ?? 0;
               final done = event.completed ?? 0;
               value = total > 0 ? done / total : null;
-              text = "Sauvegarde en cours : $done sur $total";
+              text = context.tr("Sauvegarde en cours : $done sur $total", "Backing up: $done of $total", "جارٍ الحفظ: $done من $total");
             case SyncStatus.completedBackup:
               value = event.wasStopped ? 0 : 1;
               text = event.wasStopped
-                  ? "Sauvegarde arrêtée"
-                  : "Sauvegarde terminée";
+                  ? context.tr("Sauvegarde arrêtée", "Backup stopped", "توقف النسخ")
+                  : context.tr("Sauvegarde terminée", "Backup complete", "اكتمل النسخ");
             case SyncStatus.paused:
-              text = "Sauvegarde en pause";
+              text = context.tr("Sauvegarde en pause", "Backup paused", "النسخ متوقف مؤقتاً");
             case SyncStatus.error:
-              text = "Erreur de sauvegarde";
+              text = context.tr("Erreur de sauvegarde", "Backup error", "خطأ في النسخ");
             default:
               value = null;
-              text = "Préparation...";
+              text = context.tr("Préparation...", "Preparing...", "جارٍ التحضير...");
           }
         }
         final dark = Theme.of(context).brightness == Brightness.dark;

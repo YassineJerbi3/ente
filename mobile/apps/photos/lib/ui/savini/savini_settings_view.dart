@@ -1,3 +1,4 @@
+import 'package:photos/ui/savini/savini_l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -48,7 +49,7 @@ class _SaviniSettingsViewState extends State<SaviniSettingsView> {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("Votre nom"),
+        title: Text(context.tr("Votre nom", "Your name", "اسمك")),
         content: TextFormField(
           initialValue: _name,
           autofocus: true,
@@ -58,11 +59,11 @@ class _SaviniSettingsViewState extends State<SaviniSettingsView> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text("Annuler"),
+            child: Text(context.tr("Annuler", "Cancel", "إلغاء")),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(typed.trim()),
-            child: const Text("Enregistrer"),
+            child: Text(context.tr("Enregistrer", "Save", "حفظ")),
           ),
         ],
       ),
@@ -99,7 +100,7 @@ class _SaviniSettingsViewState extends State<SaviniSettingsView> {
     final background = dark ? const Color(0xFF14112B) : const Color(0xFFF7F5FF);
     final card = dark ? const Color(0xFF211D3D) : Colors.white;
     final ink = dark ? Colors.white : const Color(0xFF14112B);
-    final title = _name.isEmpty ? "Ajouter votre nom" : _name;
+    final title = _name.isEmpty ? context.tr("Ajouter votre nom", "Add your name", "أضف اسمك") : _name;
     return Scaffold(
       backgroundColor: background,
       appBar: AppBar(
@@ -112,7 +113,7 @@ class _SaviniSettingsViewState extends State<SaviniSettingsView> {
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
         children: [
           Text(
-            "Paramètres",
+            context.tr("Paramètres", "Settings", "الإعدادات"),
             style: TextStyle(
               fontSize: 30,
               fontWeight: FontWeight.w700,
@@ -170,11 +171,12 @@ class _SaviniSettingsViewState extends State<SaviniSettingsView> {
             child: OutlinedButton(
               onPressed: widget.onLogout,
               style: OutlinedButton.styleFrom(
+                backgroundColor: card,
                 foregroundColor: const Color(0xFFFF6B58),
                 side: const BorderSide(color: Color(0xFFFF6B58)),
                 shape: const StadiumBorder(),
               ),
-              child: const Text("Déconnexion"),
+              child: Text(context.tr("Déconnexion", "Log out", "تسجيل الخروج")),
             ),
           ),
         ],

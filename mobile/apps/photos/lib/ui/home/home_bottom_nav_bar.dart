@@ -1,3 +1,4 @@
+import 'package:photos/ui/savini/savini_l10n.dart';
 import 'dart:async';
 
 import 'package:ente_components/theme/icon_sizes.dart';
@@ -192,7 +193,7 @@ class _HomeNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.componentColors;
     final tabIndices = homeTabIndices(showFeed: showFeed);
-    const labels = ["Photos", "Albums", "", "Recherche"];
+    final labels = [context.tr("Photos", "Photos", "الصور"), context.tr("Albums", "Albums", "الألبومات"), "", context.tr("Recherche", "Search", "بحث")];
     const primary = Color(0xFF5B3DF5);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -237,12 +238,12 @@ class _HomeNavBar extends StatelessWidget {
                 ),
               ),
             ),
-          _action(colors.iconColor, Icons.cloud_upload_outlined, "Sauvegarde", () {
+          _action(colors.iconColor, Icons.cloud_upload_outlined, context.tr("Sauvegarde", "Backup", "النسخ الاحتياطي"), () {
             Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const BackupSettingsScreen()),
             );
           }),
-          _action(colors.iconColor, Icons.person_outline, "Compte", () {
+          _action(colors.iconColor, Icons.person_outline, context.tr("Compte", "Account", "الحساب"), () {
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => SettingsPage(

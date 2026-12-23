@@ -14,6 +14,7 @@ import 'package:photos/src/rust/third_party/ente_frb_lib/recovery.dart'
 import "package:photos/ui/account/onboarding_page_scaffold.dart";
 import 'package:photos/ui/notification/toast.dart';
 import 'package:photos/ui/payment/subscription.dart';
+import 'package:photos/ui/savini/savini_ui.dart';
 import 'package:photos/utils/share_util.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -75,13 +76,11 @@ class RecoveryKeyPage extends StatefulWidget {
 
 class _RecoveryKeyPageState extends State<RecoveryKeyPage> {
   final _recoveryKeyFile = File(
-    Configuration.instance.getTempDirectory() + "ente-recovery-key.txt",
+    Configuration.instance.getTempDirectory() + "savini-recovery-key.txt",
   );
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.componentColors;
-
     final String recoveryKey = recovery.recoveryKeyToMnemonic(
       recoveryKeyHex: widget.recoveryKey,
     );
@@ -105,37 +104,20 @@ class _RecoveryKeyPageState extends State<RecoveryKeyPage> {
     }
 
     return Scaffold(
-      backgroundColor: colors.backgroundBase,
-      appBar: AppBar(
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(
-          widget.title ?? context.strings.recoveryKey,
-          style: TextStyles.large.copyWith(color: colors.textBase),
-        ),
-        centerTitle: true,
-        backgroundColor: colors.backgroundBase,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          color: colors.iconColor,
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-        ),
-      ),
+      backgroundColor: saviniBackground(context),
+      appBar: saviniAppBar(context),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            children: [
-              const SizedBox(height: 16),
-              Image.asset('assets/recovery_key.png', width: 100, height: 100),
-              const SizedBox(height: 24),
-              _buildDescription(recoveryKey, spacing: Spacing.xl),
-              const SizedBox(height: Spacing.xl),
-              _buildKeyCard(recoveryKey),
-            ],
-          ),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+          children: [
+            SaviniTitle(widget.title ?? context.strings.recoveryKey),
+            const SizedBox(height: 24),
+            const SaviniBadge(Icons.key_outlined),
+            const SizedBox(height: 24),
+            _buildDescription(recoveryKey, spacing: Spacing.xl),
+            const SizedBox(height: Spacing.xl),
+            _buildKeyCard(recoveryKey),
+          ],
         ),
       ),
     );

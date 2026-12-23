@@ -1,3 +1,4 @@
+import 'package:photos/ui/savini/savini_l10n.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -33,7 +34,7 @@ class _SaviniHomeBackupCardState extends State<SaviniHomeBackupCard> {
 
   @override
   Widget build(BuildContext context) {
-    var text = "Sauvegarde en attente";
+    var text = context.tr("Sauvegarde en attente", "Backup pending", "النسخ في الانتظار");
     double? value = 0;
     final event = _event;
     if (event != null) {
@@ -42,19 +43,19 @@ class _SaviniHomeBackupCardState extends State<SaviniHomeBackupCard> {
           final total = event.total ?? 0;
           final done = event.completed ?? 0;
           value = total > 0 ? done / total : null;
-          text = "Sauvegarde en cours,\n$done sur $total";
+          text = context.tr("Sauvegarde en cours,\n$done sur $total", "Backing up,\n$done of $total", "جارٍ الحفظ،\n$done من $total");
         case SyncStatus.completedBackup:
           value = event.wasStopped ? 0 : 1;
           text = event.wasStopped
-              ? "Sauvegarde arrêtée"
-              : "Aucune sauvegarde en cours";
+              ? context.tr("Sauvegarde arrêtée", "Backup stopped", "توقف النسخ")
+              : context.tr("Aucune sauvegarde en cours", "No backup in progress", "لا يوجد نسخ جارٍ");
         case SyncStatus.paused:
-          text = "Sauvegarde en pause";
+          text = context.tr("Sauvegarde en pause", "Backup paused", "النسخ متوقف مؤقتاً");
         case SyncStatus.error:
-          text = "Erreur de sauvegarde";
+          text = context.tr("Erreur de sauvegarde", "Backup error", "خطأ في النسخ");
         default:
           value = null;
-          text = "Préparation...";
+          text = context.tr("Préparation...", "Preparing...", "جارٍ التحضير...");
       }
     }
     final dark = Theme.of(context).brightness == Brightness.dark;

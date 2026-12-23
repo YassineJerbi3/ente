@@ -5,29 +5,9 @@ import "package:shared_preferences/shared_preferences.dart";
 
 // Enable languages once at least 90% of this app's strings are translated.
 const List<Locale> appSupportedLocales = <Locale>[
-  Locale('ca'),
-  Locale('cs'),
-  Locale('en'),
-  Locale('es'),
-  Locale('de'),
   Locale('fr'),
-  Locale('id'),
-  Locale('it'),
-  Locale('ja'),
-  Locale('ko'),
-  Locale("nl"),
-  Locale("no"),
-  Locale("pl"),
-  Locale("pt", "BR"),
-  Locale('pt', 'PT'),
-  Locale("ro"),
-  Locale("ru"),
-  Locale('sv'),
-  Locale("tr"),
-  Locale("uk"),
-  Locale("vi"),
-  Locale("zh", "CN"),
-  Locale("zh", "TW"),
+  Locale('ar'),
+  Locale('en'),
 ];
 
 List<Locale> _onDeviceLocales = [];

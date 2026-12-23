@@ -1,3 +1,4 @@
+import 'package:photos/ui/savini/savini_l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _primary = Color(0xFF5B3DF5);
@@ -62,7 +63,7 @@ class SaviniAuthView extends StatelessWidget {
 
   Widget _social(BuildContext context, Widget icon) => OutlinedButton(
     onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Bientôt disponible")),
+      SnackBar(content: Text(context.tr("Bientôt disponible", "Coming soon", "قريباً"))),
     ),
     style: OutlinedButton.styleFrom(
       backgroundColor: Colors.white,
@@ -110,8 +111,8 @@ class SaviniAuthView extends StatelessWidget {
               const SizedBox(height: 36),
               Row(
                 children: [
-                  _tab("Connexion", isLogin),
-                  _tab("Inscription", !isLogin),
+                  _tab(context.tr("Connexion", "Log in", "الدخول"), isLogin),
+                  _tab(context.tr("Inscription", "Sign up", "التسجيل"), !isLogin),
                 ],
               ),
               const SizedBox(height: 28),
@@ -124,7 +125,7 @@ class SaviniAuthView extends StatelessWidget {
                 autocorrect: false,
                 style: const TextStyle(color: _ink),
                 decoration: InputDecoration(
-                  hintText: "Email",
+                  hintText: context.tr("Email", "Email", "البريد الإلكتروني"),
                   errorText: error,
                   prefixIcon: const Icon(Icons.mail_outline),
                   filled: true,
@@ -142,8 +143,8 @@ class SaviniAuthView extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: onForgot,
-                      child: const Text(
-                        "Mot de passe oublié ?",
+                      child: Text(
+                        context.tr("Mot de passe oublié ?", "Forgot password?", "نسيت كلمة السر؟"),
                         style: TextStyle(color: _primary),
                       ),
                     ),
@@ -161,16 +162,16 @@ class SaviniAuthView extends StatelessWidget {
                     minimumSize: const Size.fromHeight(54),
                     shape: const StadiumBorder(),
                   ),
-                  child: Text(isLogin ? "Se connecter" : "S'inscrire"),
+                  child: Text(isLogin ? context.tr("Se connecter", "Log in", "تسجيل الدخول") : context.tr("S'inscrire", "Sign up", "إنشاء حساب")),
                 ),
               ),
               const SizedBox(height: 24),
-              const Row(
+              Row(
                 children: [
                   Expanded(child: Divider(color: Color(0xFFE6E2F8))),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12),
-                    child: Text("ou", style: TextStyle(color: _ink)),
+                    child: Text(context.tr("ou", "or", "أو"), style: TextStyle(color: _ink)),
                   ),
                   Expanded(child: Divider(color: Color(0xFFE6E2F8))),
                 ],
@@ -192,8 +193,8 @@ class SaviniAuthView extends StatelessWidget {
                 onPressed: onSwitch,
                 child: Text(
                   isLogin
-                      ? "Pas de compte ? S'inscrire"
-                      : "Déjà un compte ? Se connecter",
+                      ? context.tr("Pas de compte ? S'inscrire", "No account? Sign up", "ليس لديك حساب؟ سجّل")
+                      : context.tr("Déjà un compte ? Se connecter", "Have an account? Log in", "لديك حساب؟ ادخل"),
                   style: const TextStyle(color: _primary),
                 ),
               ),
@@ -232,7 +233,7 @@ class _PasswordFieldState extends State<_PasswordField> {
       onSubmitted: (_) => widget.onSubmit?.call(),
       style: const TextStyle(color: _ink),
       decoration: InputDecoration(
-        hintText: "Mot de passe",
+        hintText: context.tr("Mot de passe", "Password", "كلمة السر"),
         errorText: widget.error,
         prefixIcon: const Icon(Icons.lock_outline),
         suffixIcon: IconButton(

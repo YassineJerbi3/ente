@@ -13,7 +13,7 @@ import 'package:photos/events/subscription_purchased_event.dart';
 import 'package:photos/services/account/user_service.dart';
 import "package:photos/ui/account/onboarding_page_scaffold.dart";
 import 'package:photos/ui/account/recovery_key_page.dart';
-import 'package:photos/ui/common/web_page.dart';
+import 'package:photos/ui/savini/savini_ui.dart';
 import "package:photos/ui/components/alert_bottom_sheet.dart";
 import "package:photos/ui/components/models/button_type.dart";
 import 'package:photos/ui/notification/toast.dart';
@@ -91,7 +91,6 @@ class _PasswordEntryPageState extends State<PasswordEntryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.componentColors;
 
     String title = context.strings.setPasswordTitle;
     if (widget.mode == PasswordEntryMode.update) {
@@ -126,26 +125,10 @@ class _PasswordEntryPageState extends State<PasswordEntryPage> {
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      backgroundColor: colors.backgroundBase,
-      appBar: AppBar(
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        backgroundColor: colors.backgroundBase,
-        leading: widget.mode == PasswordEntryMode.reset
-            ? const SizedBox.shrink()
-            : IconButton(
-                icon: const Icon(Icons.arrow_back),
-                color: colors.iconColor,
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-              ),
-        title: Text(
-          title,
-          style: TextStyles.large.copyWith(color: colors.textBase),
-        ),
-        centerTitle: true,
-      ),
+      backgroundColor: saviniBackground(context),
+      appBar: widget.mode == PasswordEntryMode.reset
+          ? null
+          : saviniAppBar(context),
       body: _getBody(title: title),
     );
   }
@@ -181,7 +164,10 @@ class _PasswordEntryPageState extends State<PasswordEntryPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 16),
+              SaviniTitle(title),
+              const SizedBox(height: 24),
+              const SaviniBadge(Icons.lock_outline),
+              const SizedBox(height: 24),
               Text(
                 context.strings.enterNewPasswordToEncrypt,
                 style: TextStyles.body.copyWith(color: colors.textLight),
@@ -201,27 +187,6 @@ class _PasswordEntryPageState extends State<PasswordEntryPage> {
               ),
               const SizedBox(height: 24),
               _getPasswordFields(),
-              const SizedBox(height: 16),
-              Align(
-                alignment: Alignment.centerRight,
-                child: ButtonComponent(
-                  variant: ButtonComponentVariant.link,
-                  label: context.strings.howItWorks,
-                  size: ButtonComponentSize.small,
-                  onTap: () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (BuildContext context) {
-                          return WebPage(
-                            context.strings.howItWorks,
-                            "https://ente.com/architecture",
-                          );
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
               const SizedBox(height: 24),
               ButtonComponent(
                 label: title,
